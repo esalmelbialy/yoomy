@@ -2395,7 +2395,7 @@ applyTheme();
 renderAll();
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').then(function(reg){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
       try{ var pr=reg.update(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
     }).catch(function(){});
   });
