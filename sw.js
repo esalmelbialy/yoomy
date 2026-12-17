@@ -1,4 +1,4 @@
-const CACHE = 'yomi-v13';
+const CACHE = 'yomi-v16';
 const BASE = new URL('./', self.location).href;
 const ASSETS = [BASE, BASE+'index.html', BASE+'adhkar.json', BASE+'amal.json', BASE+'qmap.json', BASE+'ScheherazadeNew-Regular.woff2', BASE+'manifest.webmanifest', BASE+'icon-192.png', BASE+'icon-512.png', BASE+'icon-maskable-512.png', BASE+'adhan.ogg', BASE+'tone1.ogg', BASE+'tone2.ogg', BASE+'tone3.ogg', BASE+'tone4.ogg', BASE+'tone5.ogg'];
 
