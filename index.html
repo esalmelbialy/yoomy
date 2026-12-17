@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="auto">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>يومي</title>
 <meta name="theme-color" content="#f1f3f7">
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,6 +48,12 @@ body{
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.cnt{
+  width:56px;height:36px;padding:0;text-align:center;font-family:inherit;font-size:16.5px;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--ink);background:var(--accent-soft);
+  border:1px solid transparent;border-radius:10px;outline:none;-webkit-appearance:none;appearance:none;margin:0;
+}
+.cnt:focus{border-color:var(--accent);background:var(--card)}
 [hidden]{display:none!important}
 
 /* ============================================================ shell */
@@ -341,6 +347,15 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 .reader .rhead .t{flex:1;text-align:center;font-size:14px;font-weight:700}
 .reader .rhead .pos{font-size:11.5px;color:var(--ink2);text-align:center}
 .reader .rhead .icon-btn{border-color:var(--hair);width:34px;height:34px}
+.reader .rbody.multi{justify-content:center}
+.dstep{position:relative;background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px}
+.dstep.cur{border-color:var(--accent);background:var(--accent-soft)}
+.dstep.full{opacity:.6}
+.dstep .dnum{position:absolute;inset-inline-start:-7px;top:-7px;width:23px;height:23px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.dstep.full .dnum{background:var(--pos);color:#fff}
+.dstep .dtext{line-height:1.95;text-align:center}
+.dstep .dcnt{margin-top:8px;font-size:12.5px;color:var(--accent);text-align:center;font-weight:600}
+.stepline{font-size:12.5px;color:var(--ink2);text-align:center;margin:0 0 8px}
 .rtext{
   font-family:var(--serif);font-size:26px;line-height:2;text-align:center;
   padding:18px 6px;
@@ -535,7 +550,7 @@ function fmtNum(n){
   if(Number.isInteger(v)) return v.toLocaleString('en-US');
   return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
-function money(n){ return fmtNum(n)+' ج.م'; }
+function money(n){ return (n<0?'-':'')+fmtNum(n)+' ج.م'; }
 function sgn(n,plus){ return '<bdi dir="ltr">'+(n<0?'-':(plus?'+':''))+fmtNum(Math.abs(n))+'</bdi>'; }
 function tmin(t){ if(!t) return null; var p=String(t).split(':'); return (+p[0])*60+(+p[1]); }
 function fmtTime(t){
@@ -774,7 +789,7 @@ function renderMoney(){
   var h='';
   h+='<div class="card hero">'+
        '<div class="hero-top"><div><p class="label">المتاح معاك</p>'+
-         '<div class="big num">'+fmtNum(balanceNow())+'<span class="u">ج.م</span></div></div>'+
+         '<div class="big num '+(balanceNow()<0?'neg':'')+'">'+sgn(balanceNow())+'<span class="u">ج.م</span></div></div>'+
          '<div class="sp"></div>'+
          '<button class="btn btn-sm soft" id="btnBalance">ظبّط</button></div>'+
        '<p class="hint">ده اللي معاك دلوقتى. مش بيتغير مع الفترة، وكل صرف أو دخل بيتخصم منه على طول.</p>'+
@@ -838,8 +853,8 @@ function renderMoney(){
   h+='<div class="card tight">'+
        '<div class="card-h"><h2>تحليل الفترة</h2></div>'+
        '<div class="kv">'+
-         '<div><div class="k">الفترة دى</div><div class="v num">'+fmtNum(m.net)+'</div></div>'+
-         '<div><div class="k">اللي فاتت</div><div class="v num">'+fmtNum(pm.net)+'</div></div>'+
+         '<div><div class="k">الفترة دى</div><div class="v num '+(m.net<0?'neg':(m.net>0?'pos':''))+'">'+sgn(m.net)+'</div></div>'+
+         '<div><div class="k">اللي فاتت</div><div class="v num '+(pm.net<0?'neg':(pm.net>0?'pos':''))+'">'+sgn(pm.net)+'</div></div>'+
          '<div><div class="k">الفرق</div><div class="v num '+(m.net-pm.net>=0?'pos':'neg')+'">'+
            sgn(m.net-pm.net,true)+'</div></div>'+
        '</div>'+
@@ -998,7 +1013,7 @@ function openBalance(){
     '<p class="hint" style="margin-top:0">اكتب اللي معاك دلوقتى. أي حاجة قبل اللحظة دى مش هتتحسب، وكل حركة بعد كده هتتخصم من الرقم ده.</p>'+
     '<div class="fgroup" style="margin-top:14px"><label class="field-l">المتاح معاك دلوقتى</label>'+
       '<input class="field num" id="fBase" type="number" inputmode="decimal" step="0.01" value="'+balanceNow()+'"></div>'+
-    '<p class="hint">الرصيد الحالى '+fmtNum(balanceNow())+' ج.م.</p>';
+    '<p class="hint">الرصيد الحالى '+sgn(balanceNow())+' ج.م.</p>';
   var foot='<button class="btn" id="btnSaveBase">حفظ الرصيد</button>';
   sheetHost(sheetShell('sheetBalance','ظبط الرصيد',body,foot));
   var el=document.getElementById('sheetBalance');
@@ -1006,7 +1021,7 @@ function openBalance(){
     var v=Number(document.getElementById('fBase').value||0);
     if(!isFinite(v)) return;
     S.balance={base:v,at:Date.now()};
-    save(); sheetClose('sheetBalance'); renderAll(); toast('الرصيد اتظبط على '+money(v));
+    save(); sheetClose('sheetBalance'); renderAll(); toast('الرصيد اتظبط على '+sgn(v)+' ج.م');
   };
   sheetOpen('sheetBalance');
   setTimeout(function(){ var i=document.getElementById('fBase'); if(i){ i.focus(); i.select(); } },120);
@@ -1253,13 +1268,6 @@ function renderWork(){
   var el=document.getElementById('v-work');
   var k=dkey(ui.workDate||todayD()), r=workRec(k);
   var wd=parseKey(k), wIsToday=wd.getTime()===todayD().getTime();
-  var wk=[], totalCalls=0;
-  for(var i=0;i<7;i++){
-    var dd=addDays(todayD(),-i), ww=S.work[dkey(dd)]||{};
-    totalCalls+=ww.calls||0; wk.push({d:dd,c:ww.calls||0});
-  }
-  var maxC=Math.max.apply(null,wk.map(function(x){ return x.c; }).concat([1]));
-
   var h='<div class="daynav">'+
     '<button data-wnav="-1" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'+
     '<div class="t"><b>'+fmtDate(wd)+'</b><span>'+(relDay(wd)||'&nbsp;')+'</span></div>'+
@@ -1268,10 +1276,10 @@ function renderWork(){
   h+='<div class="card">'+
       '<div class="card-h"><h2>'+(wIsToday?'شغل النهاردة':'شغل اليوم')+'</h2><div class="sp"></div><span class="sub">'+fmtDate(wd)+'</span></div>'+
       '<div class="kv">'+
-        '<div><div class="k">مكالمات</div><div class="v num">'+r.calls+'</div></div>'+
-        '<div><div class="k">حركة</div><div class="v num">'+(r.fb+r.dub+r.clients)+'</div></div>'+
+        '<div><div class="k">مكالمات</div><div class="v num" id="wkDayCalls">0</div></div>'+
+        '<div><div class="k">حركة</div><div class="v num" id="wkDayMoves">0</div></div>'+
       '</div>'+
-      '<p class="hint">إعلانات فيسبوك '+r.fb+' · دوبيزل '+r.dub+' · عملاء جداد '+r.clients+'</p>'+
+      '<p class="hint" id="wkDayHint"></p>'+
     '</div>';
 
   h+='<div class="card">'+
@@ -1280,36 +1288,44 @@ function renderWork(){
         return '<div class="row"><span class="main"><span class="t">'+x[1]+'</span></span>'+
           '<span style="display:flex;align-items:center;gap:10px">'+
             '<button class="icon-btn" data-step="'+x[0]+'" data-d="1" aria-label="أكتر">+</button>'+
-            '<b class="num" style="min-width:28px;text-align:center">'+r[x[0]]+'</b>'+
+            '<input class="cnt num" data-cnt="'+x[0]+'" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" dir="ltr" aria-label="'+x[1]+' — اكتب الرقم" value="'+r[x[0]]+'">'+
             '<button class="icon-btn" data-step="'+x[0]+'" data-d="-1" aria-label="أقل">−</button>'+
           '</span></div>';
       }).join('')+
     '</div>';
 
-  h+='<div class="card tight"><div class="card-h"><h2>آخر ٧ أيام</h2><div class="sp"></div><span class="sub num">'+totalCalls+' مكالمة</span></div>'+
-      '<div class="strip">'+wk.map(function(x){
-        return '<div><div class="v">'+x.c+'</div>'+
-          '<div class="track"><div class="b'+(x.d.getTime()===todayD().getTime()?' full':'')+'" style="height:'+Math.max(5,Math.round(x.c/maxC*44))+'px"></div></div>'+
-          '<div class="d">'+DAYS_S[x.d.getDay()]+'</div></div>';
-      }).join('')+'</div></div>';
+  h+='<div class="card tight"><div class="card-h"><h2>آخر ٧ أيام</h2><div class="sp"></div><span class="sub num" id="wkTotal"></span></div>'+
+      '<div class="strip" id="wkStrip"></div></div>';
 
-  var wsum=workSum(0), wprev=workSum(1);
-  var best={d:null,c:-1};
-  wk.forEach(function(x){ if(x.c>best.c) best={d:x.d,c:x.c}; });
   h+='<div class="card tight">'+
       '<div class="card-h"><h2>تحليل الشغل</h2><div class="sp"></div><span class="sub">آخر ٧ أيام</span></div>'+
       '<div class="kv">'+
-        '<div><div class="k">مكالمات</div><div class="v num">'+wsum.calls+'</div></div>'+
-        '<div><div class="k">إعلانات</div><div class="v num">'+(wsum.fb+wsum.dub)+'</div></div>'+
-        '<div><div class="k">عملاء جداد</div><div class="v num">'+wsum.clients+'</div></div>'+
+        '<div><div class="k">مكالمات</div><div class="v num" id="wkAnaCalls"></div></div>'+
+        '<div><div class="k">إعلانات</div><div class="v num" id="wkAnaAds"></div></div>'+
+        '<div><div class="k">عملاء جداد</div><div class="v num" id="wkAnaClients"></div></div>'+
       '</div>'+
-      '<p class="hint">'+(wprev.calls||wprev.fb||wprev.dub||wprev.clients?
-        'الـ٧ أيام اللي قبلها: '+wprev.calls+' مكالمة، '+(wprev.fb+wprev.dub)+' إعلان، '+wprev.clients+' عميل جديد.'+
-          (best.c>0? ' أحسن يوم كان '+DAYS[best.d.getDay()]+' بـ '+best.c+' مكالمة.' : ''):
-        'لسه مفيش ٧ أيام قبلها نقارن بيها.')+'</p>'+
+      '<p class="hint" id="wkAnaHint"></p>'+
     '</div>';
 
   el.innerHTML=h;
+  workPaint();
+  el.oninput=function(e){
+    var i=e.target.closest&&e.target.closest('[data-cnt]'); if(!i) return;
+    var f=i.getAttribute('data-cnt');
+    var raw=String(i.value).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'');
+    if(raw!==i.value){ i.value=raw; try{ i.setSelectionRange(raw.length,raw.length); }catch(_){} }
+    var v=raw===''?0:Math.min(999999,parseInt(raw,10)||0);
+    var rec=workRec(dkey(ui.workDate||todayD()));
+    rec[f]=v; save(); workPaint();
+  };
+  el.onfocusin=function(e){
+    var i=e.target.closest&&e.target.closest('[data-cnt]'); if(!i) return;
+    setTimeout(function(){ try{ i.select(); }catch(_){} if(document.activeElement===i) i.scrollIntoView({block:'center'}); },140);
+  };
+  el.onkeydown=function(e){
+    if(e.key!=='Enter') return;
+    var i=e.target.closest&&e.target.closest('[data-cnt]'); if(i){ e.preventDefault(); i.blur(); }
+  };
   el.onclick=function(e){
     var nb=e.target.closest('[data-wnav]');
     if(nb){
@@ -1322,6 +1338,55 @@ function renderWork(){
     rec[f]=Math.max(0,(rec[f]||0)+dd); save(); renderWork();
   };
 }
+
+function workPaint(){
+  var el=document.getElementById('v-work'); if(!el) return;
+  var k=dkey(ui.workDate||todayD()), r=workRec(k);
+  var set=function(id,txt){ var e=el.querySelector('#'+id); if(e) e.textContent=txt; };
+  el.querySelectorAll('[data-cnt]').forEach(function(i){
+    if(document.activeElement===i) return;
+    var v=r[i.getAttribute('data-cnt')]||0;
+    if(String(i.value).trim()===''||i.value!==String(v)) i.value=String(v);
+  });
+  set('wkDayCalls', r.calls||0);
+  set('wkDayMoves', (r.fb||0)+(r.dub||0)+(r.clients||0));
+  set('wkDayHint', 'إعلانات فيسبوك '+(r.fb||0)+' · دوبيزل '+(r.dub||0)+' · عملاء جداد '+(r.clients||0));
+  var wk=[], totalCalls=0;
+  for(var i=0;i<7;i++){
+    var dd=addDays(todayD(),-i), ww=S.work[dkey(dd)]||{};
+    totalCalls+=ww.calls||0; wk.push({d:dd,c:ww.calls||0});
+  }
+  var maxC=Math.max.apply(null,wk.map(function(x){ return x.c; }).concat([1]));
+  var st=el.querySelector('#wkStrip');
+  if(st) st.innerHTML=wk.map(function(x){
+    return '<div><div class="v">'+x.c+'</div>'+
+      '<div class="track"><div class="b'+(x.d.getTime()===todayD().getTime()?' full':'')+'" style="height:'+Math.max(5,Math.round(x.c/maxC*44))+'px"></div></div>'+
+      '<div class="d">'+DAYS_S[x.d.getDay()]+'</div></div>';
+  }).join('');
+  set('wkTotal', totalCalls+' مكالمة');
+  var wsum=workSum(0), wprev=workSum(1), best={d:null,c:-1};
+  wk.forEach(function(x){ if(x.c>best.c) best={d:x.d,c:x.c}; });
+  set('wkAnaCalls', wsum.calls);
+  set('wkAnaAds', wsum.fb+wsum.dub);
+  set('wkAnaClients', wsum.clients);
+  set('wkAnaHint', (wprev.calls||wprev.fb||wprev.dub||wprev.clients?
+    'الـ٧ أيام اللي قبلها: '+wprev.calls+' مكالمة، '+(wprev.fb+wprev.dub)+' إعلان، '+wprev.clients+' عميل جديد.'+
+      (best.c>0? ' أحسن يوم كان '+DAYS[best.d.getDay()]+' بـ '+best.c+' مكالمة.' : ''):
+    'لسه مفيش ٧ أيام قبلها نقارن بيها.'));
+}
+
+/* any counter field that is left empty becomes 0 the moment focus leaves it,
+   whatever removed the focus (tap, tab switch, redraw). capture phase, once. */
+function cntNormalize(e){
+  var i=e.target;
+  if(!i||typeof i.getAttribute!=='function'||i.getAttribute('data-cnt')===null) return;
+  var f=i.getAttribute('data-cnt'), rec=workRec(dkey(ui.workDate||todayD()));
+  if(String(i.value).trim()===''){ rec[f]=0; i.value='0'; save(); }
+  else { i.value=String(rec[f]||0); }
+  workPaint();
+}
+document.addEventListener('focusout',cntNormalize,true);
+document.addEventListener('change',cntNormalize,true);
 
 /* ================================================================
    عمل اليوم — the single home of the devotional content
@@ -1336,9 +1401,24 @@ function loadCorpus(cb){
     fetch('adhkar.json').then(function(r){ return r.json(); }),
     fetch('amal.json').then(function(r){ return r.json(); })
   ]).then(function(res){
+    normCorpus(res[0]); normCorpus(res[1]);
     CORPUS.adhkar=res[0]; CORPUS.amal=res[1]; CORPUS.loading=false; cb();
   }).catch(function(){
     CORPUS.loading=false; CORPUS.failed=true; cb();
+  });
+}
+function normCorpus(C){
+  if(!C||!Array.isArray(C.sections)) return;
+  C.sections.forEach(function(s){
+    if(!Array.isArray(s.items)){ s.items=[]; return; }
+    s.items=s.items.filter(function(it){
+      if(!it) return false;
+      if(Array.isArray(it.steps)&&it.steps.length){
+        it.steps=it.steps.filter(function(st){ return st&&String(st.text||'').trim(); });
+        if(it.steps.length) return true;
+      }
+      return !!String(it.text||'').trim();
+    });
   });
 }
 function sectionsOf(kind){
@@ -1346,10 +1426,10 @@ function sectionsOf(kind){
   var out=[];
   var want = kind==='adhkar'?'أذكار':(kind==='dua'?'أدعية':'أعمال');
   CORPUS.adhkar.sections.forEach(function(s){
-    if(s.group===want) out.push({id:'h-'+s.id,title:s.title,book:'حصن المسلم',items:s.items});
+    if(s.group===want && s.items.length) out.push({id:'h-'+s.id,title:s.title,book:'حصن المسلم',items:s.items});
   });
   CORPUS.amal.sections.forEach(function(s){
-    if(s.group===want) out.push({id:'n-'+s.id,title:s.title,book:'النسائي',items:s.items});
+    if(s.group===want && s.items.length) out.push({id:'n-'+s.id,title:s.title,book:'النسائي',items:s.items});
   });
   return out;
 }
@@ -1388,7 +1468,7 @@ function renderDua(){
   if(q2){
     secs=secs.filter(function(s){
       if(s.title.indexOf(q2)>=0) return true;
-      for(var i=0;i<s.items.length;i++){ if((s.items[i].text||'').indexOf(q2)>=0) return true; }
+      for(var i=0;i<s.items.length;i++){ if(itemHay(s.items[i]).indexOf(q2)>=0) return true; }
       return false;
     });
   }
@@ -1509,7 +1589,7 @@ function openReader(id,startIdx){
   var sec=findSection(id);
   if(!sec) return;
   var pos=S.adhkar[id]&&typeof S.adhkar[id].i==='number'?S.adhkar[id].i:0;
-  ui.reader={id:id,i:(typeof startIdx==='number'?startIdx:Math.min(pos,sec.items.length-1)),count:0,target:1,size:26};
+  ui.reader={id:id,i:(typeof startIdx==='number'?startIdx:Math.min(pos,sec.items.length-1)),count:0,target:1,size:26,step:0,done:null};
   paintReader();
   document.querySelector('.app').style.display='none';
   document.querySelector('header.top').style.display='none';
@@ -1526,14 +1606,47 @@ function closeReader(){
   ui.reader=null;
   renderDua();
 }
+function itemSteps(it){ return (it&&Array.isArray(it.steps)&&it.steps.length)? it.steps : null; }
+function itemHay(it){
+  var t=String((it&&it.text)||'');
+  var st=itemSteps(it);
+  if(st) t+=' '+st.map(function(s){ return String(s.text||''); }).join(' ');
+  return t;
+}
 function paintReader(){
   var el=document.getElementById('v-reader'), R=ui.reader;
   if(!R) return;
-  var sec=findSection(R.id);
+  var sec=findSection(R.id); if(!sec) return;
   var it=sec.items[R.i]||{text:''};
-  var cnt=Number(it.count)||1;
+  var steps=itemSteps(it);
+  if(steps){
+    if(typeof R.step!=='number') R.step=0;
+    if(!Array.isArray(R.done)||R.done.length!==steps.length) R.done=steps.map(function(){ return 0; });
+    if(R.step>steps.length-1) R.step=steps.length-1;
+  } else { R.step=0; R.done=null; }
+  var curStep = steps? steps[R.step] : null;
+  var cnt = Number(steps? curStep.count : it.count)||1;
   R.target=cnt;
-  var isFrame = /سُورَة|سورة/.test(it.text||'') || (it.text||'').length>700;
+  if(steps) R.count=R.done[R.step]||0;
+  else if(typeof R.count!=='number') R.count=0;
+  var finished = !!steps && R.step>=steps.length-1 && (R.done[R.step]||0)>=cnt;
+  var isFrame = !steps && (/سُورَة|سورة/.test(it.text||'') || (it.text||'').length>700);
+
+  var body='';
+  if(steps){
+    body=steps.map(function(s,idx){
+      var dc=R.done[idx]||0, full=dc>=(Number(s.count)||1), cur=idx===R.step;
+      return '<div class="dstep'+(cur?' cur':'')+(full?' full':'')+'">'+
+        '<div class="dnum num">'+(full?'✓':(idx+1))+'</div>'+
+        '<div class="dtext rtext" style="font-size:'+(cur?R.size:Math.max(18,R.size-2))+'px">'+esc(s.text)+'</div>'+
+        (cur? '<div class="dcnt num">'+dc+' من '+(Number(s.count)||1)+'</div>':'')+
+      '</div>';
+    }).join('');
+  } else {
+    body = isFrame? '<div class="rframe"><div class="rtext" style="font-size:'+R.size+'px">'+esc(it.text||'')+'</div></div>'
+                  : '<div class="rtext" style="font-size:'+R.size+'px">'+esc(it.text||'')+'</div>';
+  }
+
   el.innerHTML=''+
     '<div class="rhead">'+
       '<button class="icon-btn" id="rBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'+
@@ -1544,13 +1657,11 @@ function paintReader(){
         '<button class="btn btn-sm ghost" id="rPlus" aria-label="أكبر خط"><span dir="ltr">أ+</span></button>'+
       '</div>'+
     '</div>'+
-    '<div class="rbody">'+
-    (isFrame? '<div class="rframe"><div class="rtext" style="font-size:'+R.size+'px">'+esc(it.text||'')+'</div></div>'
-            : '<div class="rtext" style="font-size:'+R.size+'px">'+esc(it.text||'')+'</div>')+
-    '</div>'+
+    '<div class="rbody'+(steps?' multi':'')+'">'+ body +'</div>'+
+    (steps? '<div class="stepline num">الخطوة '+(R.step+1)+' من '+steps.length+(finished?' · خلصت':'')+'</div>':'')+
     '<div class="card tight" style="margin-top:14px">'+
       '<div style="display:flex;align-items:center;gap:12px">'+
-        '<button class="btn" id="rCount" style="flex:1">عدّ</button>'+
+        '<button class="btn" id="rCount" style="flex:1"'+(finished?' disabled':'')+'>'+(finished?'خلصت':'عدّ')+'</button>'+
         '<div style="text-align:center;min-width:86px"><b class="num" style="font-size:24px">'+R.count+'</b>'+
           '<div style="font-size:11px;color:var(--ink2)">من '+cnt+'</div></div>'+
         '<button class="btn ghost" id="rReset" style="flex:0 0 auto">تصفير</button>'+
@@ -1566,13 +1677,23 @@ function paintReader(){
   el.querySelector('#rMinus').onclick=function(){ R.size=Math.max(18,R.size-2); paintReader(); };
   el.querySelector('#rPlus').onclick=function(){ R.size=Math.min(40,R.size+2); paintReader(); };
   el.querySelector('#rCount').onclick=function(){
-    R.count++;
+    if(steps){
+      if(finished) return;
+      R.done[R.step]=(R.done[R.step]||0)+1;
+      if(R.done[R.step]>=cnt && R.step<steps.length-1) R.step++;
+    } else {
+      R.count++;
+    }
     if(navigator.vibrate) navigator.vibrate(12);
     paintReader();
   };
-  el.querySelector('#rReset').onclick=function(){ R.count=0; paintReader(); };
-  el.querySelector('#rPrev').onclick=function(){ if(R.i>0){ R.i--; R.count=0; paintReader(); } };
-  el.querySelector('#rNext').onclick=function(){ if(R.i<sec.items.length-1){ R.i++; R.count=0; paintReader(); } };
+  el.querySelector('#rReset').onclick=function(){
+    if(steps) R.done=R.done.map(function(){ return 0; }); else R.count=0;
+    if(steps) R.step=0;
+    paintReader();
+  };
+  el.querySelector('#rPrev').onclick=function(){ if(R.i>0){ R.i--; R.count=0; R.step=0; R.done=null; paintReader(); } };
+  el.querySelector('#rNext').onclick=function(){ if(R.i<sec.items.length-1){ R.i++; R.count=0; R.step=0; R.done=null; paintReader(); } };
 }
 
 /* ================================================================
